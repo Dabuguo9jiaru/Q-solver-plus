@@ -27,30 +27,22 @@
           <span>系统就绪</span>
         </div>
 
-        <div v-else class="shortcuts-group" key="hints">
-          <div class="shortcut-pill">
-            <kbd>{{ settingsStore.solveShortcut }}</kbd>
-            <span>截图</span>
-          </div>
-          <span class="shortcut-sep">·</span>
-          <div class="shortcut-pill">
-            <kbd>{{ settingsStore.sendShortcut }}</kbd>
-            <span>发送解题</span>
-          </div>
-          <span class="shortcut-sep">·</span>
-          <div class="shortcut-pill">
-            <kbd>{{ settingsStore.fastSendShortcut }}</kbd>
-            <span>快速解题</span>
-          </div>
-          <span class="shortcut-sep">·</span>
-          <div class="shortcut-pill">
-            <kbd>{{ settingsStore.cancelSolveShortcut }}</kbd>
-            <span>中断解题</span>
-          </div>
-          <span class="shortcut-sep">·</span>
-          <div class="shortcut-pill">
-            <kbd>{{ settingsStore.toggleShortcut }}</kbd>
-            <span>隐身模式</span>
+        <div v-else-if="settingsStore.welcomeShortcutGroups.length" class="shortcuts-rows" key="hints">
+          <div
+            v-for="group in settingsStore.welcomeShortcutGroups"
+            :key="group.id"
+            class="shortcuts-row"
+            :class="`shortcuts-row--${group.id}`"
+          >
+            <div
+              v-for="item in group.items"
+              :key="item.action"
+              class="shortcut-pill"
+              :title="`${item.label}：${item.keyName}`"
+            >
+              <kbd>{{ item.keyName }}</kbd>
+              <span>{{ item.label }}</span>
+            </div>
           </div>
         </div>
       </Transition>
@@ -197,21 +189,37 @@ watch(() => ui.initStatus, (newVal, oldVal) => {
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* Shortcuts */
-.shortcuts-group {
+.shortcuts-rows {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2-5);
+  width: 100%;
+  max-width: min(92vw, 760px);
+  user-select: none;
+}
+.shortcuts-row {
   display: flex;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: var(--sp-2);
-  max-width: min(92vw, 720px);
-  user-select: none;
+  width: 100%;
+  row-gap: var(--sp-2);
+  column-gap: var(--sp-4);
+}
+.shortcuts-row--window,
+.shortcuts-row--workflow {
+  opacity: 0.88;
 }
 .shortcut-pill {
   display: flex;
   align-items: center;
   gap: var(--sp-1-5);
+  max-width: 100%;
+  min-width: 0;
   font-size: var(--text-xs);
   color: var(--text-muted);
+  white-space: nowrap;
 }
 .shortcut-pill kbd {
   padding: 3px 7px;
@@ -223,10 +231,13 @@ watch(() => ui.initStatus, (newVal, oldVal) => {
   font-weight: var(--weight-semibold);
   color: var(--text-secondary);
   line-height: 1;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.shortcut-sep {
-  color: var(--text-muted);
-  opacity: 0.3;
+.shortcut-pill span {
+  flex-shrink: 0;
 }
 
 /* Transitions */

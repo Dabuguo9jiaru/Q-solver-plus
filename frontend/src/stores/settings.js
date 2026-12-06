@@ -4,6 +4,13 @@ import { api } from '../services/api'
 import { useUIStore } from './ui'
 import { currentTheme, setTheme } from '../services/theme'
 
+const welcomeShortcutGroupActions = [
+  { id: 'solve', actions: ['screenshot', 'send', 'send_fast', 'cancel_solve', 'delete'] },
+  { id: 'window', actions: ['toggle', 'toggle_window', 'clickthrough'] },
+  { id: 'workflow', actions: ['cycle_routing_mode', 'clear_mobile_display', 'start_next_exam'] },
+]
+
+// Keep named exports in one declaration for the standalone store regression loaders.
 export const useSettingsStore = defineStore('settings', () => {
   const ui = useUIStore()
 
@@ -114,6 +121,9 @@ export const useSettingsStore = defineStore('settings', () => {
   ]
   const shortcutActions = computed(() =>
     allShortcutActions.filter(item => !item.windowsOnly || !isMacOS.value)
+  )
+  const welcomeShortcutGroups = computed(() =>
+    resolveWelcomeShortcutGroups(shortcutActions.value, shortcuts, isMacOS.value)
   )
 
   function shortcutDisplayName(key) {
@@ -1483,6 +1493,7 @@ export const useSettingsStore = defineStore('settings', () => {
     resumeRawContent, isResumeParsing,
     isMacOS,
     recordingAction, recordingText, shortcutActions, shortcutDisplayName,
+    welcomeShortcutGroups,
     maskedKey, solveShortcut, sendShortcut, fastSendShortcut, cancelSolveShortcut, deleteShortcut, toggleShortcut, cycleRoutingShortcut,
     statusText, statusIcon, resetStatus,
     loadSettings, fetchModels, refreshModels, ensureCCRModelCatalog, testConnection,
@@ -1496,4 +1507,28 @@ export const useSettingsStore = defineStore('settings', () => {
     recordKey, selectResume, clearResume, parseResume,
     applyTransparency,
   }
-})
+}), resolveWelcomeShortcutGroups = (shortcutDefs, runtimeShortcuts = {}, isMac = false) => {
+  // The `in` check lets Vue track runtime bindings being added or removed.
+  const hasRuntimeBinding = action => action in runtimeShortcuts &&
+    Object.prototype.hasOwnProperty.call(runtimeShortcuts, action)
+
+  const groups = []
+  for (const { id, actions } of welcomeShortcutGroupActions) {
+    const items = []
+    for (const action of actions) {
+      const def = shortcutDefs.find(item => item.action === action)
+      if (!def) continue
+
+      let keyName = isMac ? def.macDefault : def.default
+      if (hasRuntimeBinding(action)) {
+        keyName = String(runtimeShortcuts[action]?.keyName ?? '').trim()
+      } else if (action === 'screenshot' && hasRuntimeBinding('solve')) {
+        keyName = String(runtimeShortcuts.solve?.keyName ?? '').trim()
+      }
+
+      if (keyName) items.push({ action, label: def.label, keyName })
+    }
+    if (items.length) groups.push({ id, items })
+  }
+  return groups
+}
