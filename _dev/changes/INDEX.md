@@ -71,6 +71,7 @@
 | `061` | unlabelled-choice-option-order（无字母标号选择题默认按从上到下顺位编号） | 普通自动验证与用户实机确认通过 / 已授权双提交并推送 `origin/dev/qsolver-custom` / 已随 059-r2 晋升稳定版 / 未发布 | 2026-12-04 | `061-unlabelled-choice-option-order/` |
 | `062` | organize-custom-instruction（题库模型整理临时单次补充要求输入框与后端安全注入） | 普通自动验证与用户实机确认通过 / race BLOCKED / 已授权双提交并推送 `origin/dev/qsolver-custom` / 已随 059-r2 晋升稳定版 / 未发布 | 2026-12-04 | `062-organize-custom-instruction/` |
 | `063` | markdown-outline-and-mobile-sticky-bar（导出 Markdown 4 级折叠大纲与英文原文保真、同步端固定顶栏与语义化常驻快捷键、062 架构收拢） | 普通自动验证与用户实机确认通过 / race BLOCKED / 已授权双提交并推送 `origin/dev/qsolver-custom` / 已随 059-r2 晋升稳定版 / 未发布 | 2026-12-04 | `063-markdown-outline-and-mobile-sticky-bar/` |
+| `064` | welcome-shortcut-hints（初始界面快捷键提示按解题/窗口/流程均衡 3 行分组与自适应排版） | 已完成 / 自动验证与用户实机确认通过 / 稳定版已晋升 / 已授权双提交并推送 `origin/dev/qsolver-custom` / 未发布 | 2026-12-06 | `064-welcome-shortcut-hints/` |
 
 > `030` 由用户在阶段二任务中显式指定；`029` 后续按最小未用编号分配给构建产物生命周期治理。
 
